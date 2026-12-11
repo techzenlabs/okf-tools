@@ -840,7 +840,9 @@ travels and its test fails.
 
 ## What checks this repository
 
-Thirteen derivations, and CI builds each one **by name**:
+Thirteen derivations under `checks.<system>`, and `nix flake check` builds
+every one for the host's system. Each also builds by name:
+`nix build .#checks.x86_64-linux.<name>`.
 
 | check | what it holds |
 |---|---|
@@ -856,22 +858,19 @@ Thirteen derivations, and CI builds each one **by name**:
 | `bundles-current` | a hand-edited `nix/bundles.nix` disagrees with `site.toml` and goes red |
 | `packages-site` | the fixture tenant's site builds, and a verified pin is stamped as nothing |
 | `site-must-fail` | the site build's own gates are watched refusing three broken tenants |
-| `workflow` | actionlint over the workflow, which is the only verification available for it |
+| `workflow` | `woodpecker-cli lint --strict` over `.woodpecker.yaml`, the one file `nix flake check` cannot exercise |
 
-**By name, not `nix flake check`.** That command evaluates, and a derivation
-already in the store or the cache is reported as checked without being run.
-Twenty-two instances of that failure mode are inventoried in
-`mikeslade/dotfiles#202`, and the ones that pass vacuously are worse than the
-ones that turn red.
+**A cached output counts as checked, by name or not.** `nix flake check` and
+`nix build` both reuse an output already built from the same derivation, so
+neither reruns a check whose inputs have not changed. That is safe for a check
+whose verdict depends only on its inputs, and wrong for one that reads the
+clock; `mikeslade/dotfiles#202` inventories that class.
 
-`.github/workflows/check.yml` runs all thirteen, one `nix build` per name, on
-`runs-on: ubuntu-latest`. It named the estate's self-hosted fleet for exactly
-one commit and every run sat queued and unclaimed, because that fleet's app
-never allowlisted this repository. An earlier version of this paragraph said
-hosted Actions on this org return a red X over billing; nothing here can
-re-verify that, so whether a hosted job starts is unknown until the next push,
-and the workflow file itself is verified statically in the `workflow`
-derivation on every branch either way.
+CI is Woodpecker on the fleet (`https://ci.tzvault.com`). `.woodpecker.yaml`
+is one step, `nix flake check -L`, run through the host's nix-daemon, so a
+check attic already holds is substituted rather than rebuilt. It posts
+`ci/woodpecker/pr/woodpecker` on pull requests. It replaced a GitHub Actions
+workflow that built the thirteen by name on a hosted runner.
 
 Running the gates locally by name stays right regardless, and for a reason
 that has nothing to do with runners: `src/layouts.rs` `include_str!`s the

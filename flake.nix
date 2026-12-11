@@ -274,21 +274,16 @@
             SOURCE = ./.;
           };
 
-          # The workflow is the one file here that cannot be verified by
-          # running it: hosted Actions on this org refuse to start over
-          # billing, and the self-hosted fleet has not allowlisted this
-          # repository. A static check is the only verification available, so
-          # it is wired in rather than run once by hand — the same reasoning,
-          # and the same derivation, as in all four tenant repositories.
+          # The CI config is the one file here that `nix flake check` cannot
+          # exercise, because Woodpecker reads it before any check runs. The
+          # linter reports a mistyped key only as a warning, so it runs
+          # strict, where every warning is an error.
           workflow =
             pkgs.runCommand "workflow" {
-              nativeBuildInputs = [pkgs.actionlint];
+              nativeBuildInputs = [pkgs.woodpecker-cli];
             } ''
-              cd ${self}
-              # Named explicitly, both of them. actionlint discovers workflows
-              # and its config by walking up to a git root, and a store path
-              # has neither.
-              actionlint -config-file .github/actionlint.yaml .github/workflows/check.yml
+              export HOME=$TMPDIR
+              woodpecker-cli --disable-update-check lint --strict ${./.woodpecker.yaml}
               touch $out
             '';
         };
