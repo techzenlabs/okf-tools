@@ -13,6 +13,10 @@
   index and the raw-markdown surface cover exactly the same set. Taxonomy term
   pages have no source and therefore no raw markdown, and are not listed.
 
+  `type` is `.Type` only when front matter sets it: `.Type` alone falls back
+  to the section name, which would give an untyped page its directory's name
+  instead of `null`.
+
   The trust tier comes from `okf-meta.html` so §5.3's rule has exactly one
   definition, here and on the page.
 */ -}}
@@ -26,7 +30,7 @@
   {{- $records = $records | append (dict
       "path" .RelPermalink
       "raw" $raw
-      "type" .Params.type
+      "type" (cond (isset .Params "type") .Type nil)
       "title" (partial "okf-meta.html" (dict "page" . "region" "title"))
       "team" .Params.team
       "project" .Params.project

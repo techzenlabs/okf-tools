@@ -30,7 +30,7 @@
     {{- /* The home page's own title *is* the site title, so the middot is
            guarded rather than emitted twice. */ -}}
     <title>{{ with $title }}{{ if ne . site.Title }}{{ . }} &middot; {{ end }}{{ end }}{{ site.Title }}</title>
-    {{- with .Params.description }}
+    {{- with .Description }}
     <meta name="description" content="{{ . }}" />
     {{- end }}
     {{- /* The tenant's brand, by convention rather than by configuration:
