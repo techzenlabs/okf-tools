@@ -16,9 +16,9 @@
   one definition.
 */ -}}
 # {{ partial "okf-meta.html" (dict "page" . "region" "title") }}
-{{ with .Params.description }}
+{{ with .Description }}
 {{ . }}
 {{ end }}
 {{ range .Pages -}}
-- [{{ partial "okf-meta.html" (dict "page" . "region" "title") }}]({{ with .OutputFormats.Get "okfmarkdown" }}{{ .Permalink }}{{ else }}{{ .Permalink }}{{ end }}){{ with .Params.description }}: {{ . }}{{ end }}
+- [{{ partial "okf-meta.html" (dict "page" . "region" "title") }}]({{ with .OutputFormats.Get "okfmarkdown" }}{{ .Permalink }}{{ else }}{{ .Permalink }}{{ end }}){{ with .Description }}: {{ . }}{{ end }}
 {{ end -}}

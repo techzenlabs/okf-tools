@@ -105,7 +105,7 @@
 {{- end -}}
 {{- $display -}}
 {{- else if eq $region "summary" -}}
-  {{- with $page.Params.description -}}
+  {{- with $page.Description -}}
     {{- $parked := replaceRE "<" "\ue000" (printf "%v" .) | markdownify -}}
     <p class="{{ $class }}">{{ replaceRE "\ue000" "&lt;" $parked | safeHTML }}</p>
   {{- end -}}
@@ -125,7 +125,10 @@
   {{- end -}}
 {{- else -}}
   <dl class="okf-facets" data-pagefind-ignore>
-    {{- with $page.Params.type }}
+    {{- /* `.Type` falls back to the section name when front matter sets no
+           `type`, so it is read only when the author wrote one: an untyped
+           page carries no type facet rather than its directory's name. */}}
+    {{- with and (isset $page.Params "type") $page.Type }}
     <dt>type</dt>
     <dd><span data-pagefind-filter="type">{{ . }}</span></dd>
     {{- end }}
