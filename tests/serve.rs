@@ -61,15 +61,7 @@ fn free_port() -> u16 {
     }
 }
 
-fn binary() -> PathBuf {
-    // The integration test binary sits beside the ones cargo built.
-    let mut path = std::env::current_exe().unwrap();
-    path.pop();
-    if path.ends_with("deps") {
-        path.pop();
-    }
-    path.join("okf-serve")
-}
+const SERVE: &str = env!("CARGO_BIN_EXE_okf-serve");
 
 fn child_is_ready(
     child: &mut Child,
@@ -152,7 +144,7 @@ fn start(label: &str, extra: &[&str]) -> Serving {
         "2".into(),
     ];
     args.extend(extra.iter().map(|a| (*a).to_owned()));
-    let child = Command::new(binary())
+    let child = Command::new(SERVE)
         .args(&args)
         .stdout(Stdio::null())
         .stderr(Stdio::null())
@@ -442,7 +434,7 @@ fn head_carries_no_body_and_a_post_is_refused() {
 /// exactly like a deploy that worked.
 #[test]
 fn a_root_that_is_not_a_directory_refuses_to_start() {
-    let output = Command::new(binary())
+    let output = Command::new(SERVE)
         .args(["--root", "/nonexistent/okf-serve", "--port", "1"])
         .output()
         .unwrap();
